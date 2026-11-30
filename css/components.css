@@ -24,6 +24,7 @@
     --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
     --radius: 8px;
     --transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    --modal-backdrop: rgba(59, 58, 58, 0.375);
 }
 
 /* Item Lists */
@@ -146,7 +147,6 @@
 form {
     display: flex;
     gap: var(--space-xs);   
-    
 }
 .cat-form {
     width: 100;
@@ -196,7 +196,7 @@ form {
 
 .modal::backdrop {
     background: var(--modal-backdrop);
-    backdrop-filter: blur(1px);
+    backdrop-filter: blur(5px);
 }
 .modal[open]::backdrop {
     animation: fadeIn 0.3 ease;
@@ -266,5 +266,22 @@ form {
 }
 .btn-outline:hover {
     background-color: rgb(158, 3, 3)
+}
+.summary-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 60px;
+    margin-bottom: var(--space-xs);
+}
+
+.summary-pill {
+    width: 100%; 
+    padding: 12px var(--space-md) 8px var(--space-md); 
+    border: 2px solid var(--border-color);
+    border-radius: var(--space-lg);
+    background-color: var(--warning-bg);
+    font-weight: 600;
+    font-size: 0.875rem;
 }
 

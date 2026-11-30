@@ -11,6 +11,7 @@ export const util = {
         if (classes) element.classList = classes.join(" ").trim();
         // check type of child and if string createTextNode otherwise .append throws TypeError
         for (const child of children) {
+            console.log(child instanceof Node)
             const c = typeof child === "string" ? document.createTextNode(child) : this.renderElement(child);
             element.appendChild(c)
         }

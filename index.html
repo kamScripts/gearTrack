@@ -42,14 +42,14 @@
 
         <section class="panel">
             <h2>Active Loans</h2>
-            <div id="summary-pill"></div>
+            <div class="summary-container"><div></div><p class="summary-pill"></p></div>
             <div id="active-loans-list" class="item-list"></div>
         </section>
     </main>
-    <dialog id="checkout-dialog" class="modal" aria-labelledby="">
+    <dialog id="checkout-dialog" class="modal" aria-labelledby="dialogTitle">
         <div class="modal-content">
             <div class="modal-header">
-                <h2 class="modal-title" id="contactModalTitle">Loan Equipment form</h2>
+                <h2 class="modal-title" id="dialogTitle" >Loan Equipment Checkout</h2>
                 <button commandfor="checkout-dialog" command="close" type="button" class="modal-close" data-modal-close>
                     <span>&times;</span>
                 </button>

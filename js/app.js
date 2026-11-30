@@ -7,16 +7,17 @@
 
 import { dataService } from './dataService.js';
 import { util } from './util.js'
+const dialog =  document.querySelector("#checkout-dialog");
+
 
 window.addEventListener("DOMContentLoaded", start);
-
 
 
 /**
  * Render the equipment and loans.
  */
 
-function start() {
+async function start() {
     renderEquipmentList();
     renderActiveLoans();
     renderCategories();
@@ -26,6 +27,9 @@ function start() {
         e.preventDefault();        
         activeCategory = e.target.elements.category.value;
         reloadUI();
+    });
+    dialog.addEventListener('click', (e) => { // close dialog by click on backdrop
+        if (e.target === dialog) dialog.close();
     });
 
     //Debounce search results output
@@ -47,11 +51,12 @@ function reloadUI() {
     renderEquipmentList();
     renderActiveLoans();
 }
+
+//TODO: refactor function - it works but item is shadowed and it is bit confusing - rewrite
 // Filter items based on name/id and category
 async function filterContent({item="", category=""} = {}) {
     const items  = await dataService.getEquipment();
-    const re = new RegExp("^"+item+".*", "i");
-    
+    const re = new RegExp("^"+item+".*", "i"); //case insensitive item search
     const filtered =items.filter((item => (re.test(item.name) || re.test(item.id)) && (!category || item.category == category)));
     filtered.length > 0 ?
      equipmentView(filtered, document.querySelector("#equipment-list")) 
@@ -73,6 +78,8 @@ async function renderEquipmentList() {
     equipmentView(visible, container);
     
 }
+
+// TODO: move replaceChildren into renderEquipmentList -- equipmentView must return  html template as string.
 function equipmentView(eq=[], container) {
     
     const equipment = eq.map(item => {
@@ -114,48 +121,44 @@ async function renderActiveLoans() {
     //Both promises need to be fulfilled to render list
     const [loans, equipment] = await Promise.all([dataService.getLoans(), dataService.getEquipment()]);
 
-    if (loans.length === 0) {
-        container.innerHTML = '<p>No active loans.</p>';
-        return;
-    }
     loanView(loans,equipment, container);
 }
 
 function loanView(loans, equipment, container) {
 
     let overdueLoans = 0; // overdue loans counter
+    const activeLoans = loans.filter(loan => loan.status === 'active');
 
-    const loansList = loans.map(loan => {
 
-        
-        if (loan.status === "active") {
+    const loansList = activeLoans.map(loan => {
+        let checkOverdue = util.isOverdue(loan.dueDate);
+        if (checkOverdue) overdueLoans++; //increment total count
+        const item = equipment.find(e => e.id === loan.equipmentId);
 
-            let checkOverdue = util.isOverdue(loan.dueDate);
-            if (checkOverdue) overdueLoans++; //increment total count
-            const item = equipment.find(e => e.id === loan.equipmentId);
-
-            return util.renderElement({tag: "div", classes: ["loan-card", `${checkOverdue?"overdue":""}`], children: [
-            {tag: "h3", text: (item ? item.name : 'Unknown Equipment')},
-            {
-             tag:"p",
-             children: 
+        return util.renderElement({tag: "div", classes: ["loan-card", `${checkOverdue?"overdue":""}`], children: [
+        {tag: "h3", text: (item ? item.name : 'Unknown Equipment')},
+        {
+            tag:"p",
+            children: 
+            [
+                {tag:"span",text: "Borrower: ", classes: ["bold-text"]},
+                `${loan.borrowerName} (${loan.borrowerEmail})`
+        ]},
+        {
+            tag:"p",
+            children:
                 [
-                    {tag:"span",text: "Borrower: ", classes: ["bold-text"]},
-                    `${loan.borrowerName} (${loan.borrowerEmail})`
-            ]},
-            {
-             tag:"p",
-             children:
-                 [
-                    {tag:"span",text: "Due Date: ", classes: ["bold-text"]},
-                    `${loan.dueDate}`
-            ]},
-            {tag:"button", text: "Mark returned", classes: ["btn"], attributes: {"data-loan": loan.id}}
-        ]});
-        }
-        return ""; // to prevent rendering undefined 
+                {tag:"span",text: "Due Date: ", classes: ["bold-text"]},
+                `${loan.dueDate}`
+        ]},
+        {tag:"button", text: "Mark returned", classes: ["btn"], attributes: {"data-loan": loan.id}}
+    ]});
     });
-    document.querySelector("#summary-pill").innerHTML = `<p>${overdueLoans} Overdue Loans`;
+    if (loansList.length === 0) {
+        loansList.push(util.renderElement({tag:'p', text: 'No active loans'}));
+    }
+
+    document.querySelector(".summary-pill").innerHTML = `<p>${overdueLoans} Overdue Loans`;
     container.replaceChildren(...loansList);
 }
 // Modal
@@ -163,10 +166,10 @@ function openCheckoutDialog(e) {
     const button = e.target.closest("button[data-item]");
 
     if(!button) return;
-        
-    document.querySelector("#checkout-dialog").showModal();// display checkout modal
-    document.querySelector("#checkout-item-id").value = button.dataset.item;// fill equipment-id hidden input
-    
+    const equipmentIdInput = document.querySelector("#checkout-item-id");
+
+    dialog.showModal();// display checkout modal
+    equipmentIdInput.value = button.dataset.item;// fill equipment-id hidden input   
 
 }
 
@@ -183,10 +186,8 @@ async function returnLoan(e) {
     const button = e.target.closest("button[data-loan]");
 
     if (!button) return;
-    console.log(button.dataset.loan)
     const res = await dataService.returnLoan(button.dataset.loan);
 
-    console.log(res);
     reloadUI();
 }
 
