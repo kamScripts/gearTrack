@@ -1,6 +1,20 @@
 
-export const util = {
 
+
+export const util = {
+    /**
+    * Build a DOM element from a description, recursively building nested elements.
+    * 
+    * Text value is set with textContent property to avoid parsing as html
+    * 
+    * @param {Object} [descriptor={}] - Description of the DOM element to build. 
+    * @param {string} [descriptor.tag] - HTML tag name.
+    * @param {string} [descriptor.text] - Text content.
+    * @param {string[]} [descriptor.classes] - CSS class names.
+    * @param {Object<string, string|number|boolean>} [descriptor.attributes] - HTML Attributes except class attribute.
+    * @param {Array<Object|Node|string|number} [descriptor.children] - List of Element's content.
+    * @returns {HTMLElement} New html element.
+     */
     renderElement: function({tag,text, classes, attributes = {}, children = []} = {} ) {
 
         const element = document.createElement(tag);
@@ -16,6 +30,8 @@ export const util = {
             // Pass only element descriptors to recursive renderElement()
             if (child !== null && typeof child === 'object' && !(child instanceof Node)) {
                 c = util.renderElement(child);
+            } else if (child instanceof Node) {
+                c = child.cloneNode(true); // Deep copy of node 
             } else { // Nodes, strings, numbers etc.
                 c = child;
             }
@@ -27,6 +43,12 @@ export const util = {
         }
         return element;
     },
+    /**
+     * Checks if a particular date is in a past. 
+     * 
+     * @param {string|Date} date - ISO string or Date object.
+     * @returns {boolean} - True if a date is before today.
+     */
     isOverdue: function(date) {
         const today = new Date(Date.now());
         const returnDate = new Date(date);
