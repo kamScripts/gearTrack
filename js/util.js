@@ -13,11 +13,11 @@ export const util = {
     * @param {Object<string, string|number|boolean>} [descriptor.attributes] - HTML Attributes except class attribute.
     * @param {Array<Object|Node|string|number>} [descriptor.children] - List of Element's content.
     * @returns {HTMLElement} New html element.
-    * @throws DOMException
+    * @throws InvalidNodeTypeError
      */
     renderElement: function({tag,text, classes, attributes = {}, children = []} = {} ) {
 
-        if (tag === undefined) throw new DOMException('html tag undefined', 'InvalidCharacterError');
+        if (tag === undefined) throw new DOMException('html tag undefined', 'InvalidNodeTypeError');
 
         const element = document.createElement(tag);
             
@@ -53,8 +53,9 @@ export const util = {
      * @returns {boolean} - True if a date is before today.
      */
     isOverdue: function(date) {
-        const today = new Date(Date.now());
-        const returnDate = new Date(date);
+        const today = new Date(Date.now()).setHours(0,0,0,0);
+        const returnDate = new Date(date).setHours(0,0,0,0);
+
         return returnDate < today;
     },
 
