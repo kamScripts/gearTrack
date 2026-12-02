@@ -9,11 +9,17 @@ export const util = {
             element.textContent = text;
         }
         if (classes) element.classList = classes.join(" ").trim();
-        // check type of child and if string createTextNode otherwise .append throws TypeError
+        // check type of child and create appropriate node.
         for (const child of children) {
-            console.log(child instanceof Node)
-            const c = typeof child === "string" ? document.createTextNode(child) : this.renderElement(child);
-            element.appendChild(c)
+            
+            let c;
+            // Pass only element descriptors to recursive renderElement()
+            if (child !== null && typeof child === 'object' && !(child instanceof Node)) {
+                c = util.renderElement(child);
+            } else { // Nodes, strings, numbers etc.
+                c = child;
+            }
+            element.append(c);
         }
    
         for (const [key, value] of Object.entries(attributes)) {
