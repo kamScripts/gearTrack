@@ -1,0 +1,25 @@
+{
+  "name": "geartrack",
+  "version": "1.0.0",
+  "description": "GearTrack Equipment Loans App - Assessment",
+  "main": "app.js",
+  "scripts": {
+    "test": "vitest"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kamScripts/gearTrack.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/kamScripts/gearTrack/issues"
+  },
+  "homepage": "https://github.com/kamScripts/gearTrack#readme",
+  "devDependencies": {
+    "jsdom": "^31.0.1",
+    "vitest": "^5.1.2"
+  }
+}

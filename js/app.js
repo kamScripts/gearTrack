@@ -1,5 +1,6 @@
 
 //Completed gt-101,gt-102,gt-103,gt-104,gt105,gt-106
+//TODO: render- functions, every time call api is a waste - equipment & loans -> move outside & pass as arg to func
 /**
  * Application entry point for rendering equipment and loan data.
  * @module app
@@ -18,9 +19,7 @@ window.addEventListener("DOMContentLoaded", start);
  */
 
 async function start() {
-    renderEquipmentList();
-    renderActiveLoans();
-    renderCategories();
+    await Promise.all([reloadUI(), renderCategories()]);
 
     document.querySelector("#checkoutForm").addEventListener("submit", submitLoan);    //loan checkout form
     document.querySelector("#categoryForm").addEventListener("submit", (e) => {        //select category form
@@ -158,7 +157,7 @@ function loanView(loans, equipment, container) {
         loansList.push(util.renderElement({tag:'p', text: 'No active loans'}));
     }
 
-    document.querySelector(".summary-pill").innerHTML = `<p>${overdueLoans} Overdue Loans`;
+    document.querySelector(".summary-pill").replaceChildren(util.renderElement({tag:'p',text:`${overdueLoans ? overdueLoans : 'No'} overdue loan${overdueLoans == 1 ? '' : 's'}`}));
     container.replaceChildren(...loansList);
 }
 // Modal
@@ -182,6 +181,8 @@ async function submitLoan() {
    reloadUI();
    
 }
+
+//TODO: DO SOMETHING WITH res, it returns a loan so return val and throw err 
 async function returnLoan(e) {
     const button = e.target.closest("button[data-loan]");
 
@@ -190,8 +191,6 @@ async function returnLoan(e) {
 
     reloadUI();
 }
-
-
 
 async function renderCategories() {
     const dropdown = document.querySelector("#category-filtering");

@@ -1,4 +1,4 @@
-
+const allowedTags = [/li/, /h[1-6]/, /p/, /div/, /article/]
 
 export const util = {
     /**
@@ -13,8 +13,11 @@ export const util = {
     * @param {Object<string, string|number|boolean>} [descriptor.attributes] - HTML Attributes except class attribute.
     * @param {Array<Object|Node|string|number>} [descriptor.children] - List of Element's content.
     * @returns {HTMLElement} New html element.
+    * @throws DOMException
      */
     renderElement: function({tag,text, classes, attributes = {}, children = []} = {} ) {
+
+        if (tag === undefined) throw new DOMException('html tag undefined', 'InvalidCharacterError');
 
         const element = document.createElement(tag);
             
