@@ -1,6 +1,5 @@
 
 
-
 export const util = {
     /**
     * Build a DOM element from a description, recursively building nested elements.
@@ -10,15 +9,15 @@ export const util = {
     * @param {Object} [descriptor={}] - Description of the DOM element to build. 
     * @param {string} [descriptor.tag] - HTML tag name.
     * @param {string} [descriptor.text] - Text content.
-    * @param {string[]} [descriptor.classes] - CSS class names.
+    * @param {Array<string>} [descriptor.classes] - CSS class names.
     * @param {Object<string, string|number|boolean>} [descriptor.attributes] - HTML Attributes except class attribute.
-    * @param {Array<Object|Node|string|number} [descriptor.children] - List of Element's content.
+    * @param {Array<Object|Node|string|number>} [descriptor.children] - List of Element's content.
     * @returns {HTMLElement} New html element.
      */
     renderElement: function({tag,text, classes, attributes = {}, children = []} = {} ) {
 
         const element = document.createElement(tag);
-
+            
         if (text !== undefined) {
             element.textContent = text;
         }
@@ -32,10 +31,11 @@ export const util = {
                 c = util.renderElement(child);
             } else if (child instanceof Node) {
                 c = child.cloneNode(true); // Deep copy of node 
-            } else { // Nodes, strings, numbers etc.
-                c = child;
+            } else { //strings, numbers etc.
+                c = document.createTextNode(child);
             }
-            element.append(c);
+        
+            element.appendChild(c);
         }
    
         for (const [key, value] of Object.entries(attributes)) {
