@@ -1,6 +1,6 @@
 
 //Completed gt-101,gt-102,gt-103,gt-104,gt105,gt-106
-//TODO: render- functions, every time call api is a waste - equipment & loans -> move outside & pass as arg to func
+
 /**
  * Application entry point for rendering equipment and loan data.
  * @module app
@@ -22,20 +22,18 @@ async function start() {
     await Promise.all([reloadUI(), renderCategories()]);
 
     document.querySelector("#checkoutForm").addEventListener("submit", submitLoan);    //loan checkout form
-    document.querySelector("#categoryForm").addEventListener("submit", (e) => {        //select category form
-        e.preventDefault();        
-        activeCategory = e.target.elements.category.value;
-        reloadUI();
-    });
+    
     dialog.addEventListener('click', (e) => { // close dialog by click on backdrop
         if (e.target === dialog) dialog.close();
     });
 
     //Debounce search results output
     let timer;
-    document.querySelector("#item-name").addEventListener("input",  () => {
+    document.querySelector("#categoryForm").addEventListener("input",  (e) => {
+        e.preventDefault()
         const {item, category} = Object.fromEntries(new FormData(document.querySelector("#categoryForm")));
-
+        activeCategory = category;
+        console.log(category)
         clearTimeout(timer);
 
         timer = setTimeout(() => {return filterContent({item, category})}, 400);

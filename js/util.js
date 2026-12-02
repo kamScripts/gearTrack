@@ -1,4 +1,3 @@
-const allowedTags = [/li/, /h[1-6]/, /p/, /div/, /article/]
 
 export const util = {
     /**
@@ -24,7 +23,7 @@ export const util = {
         if (text !== undefined) {
             element.textContent = text;
         }
-        if (classes) element.classList = classes.join(" ").trim();
+        if (classes) element.className = classes.join(" ").trim();
         // check type of child and create appropriate node.
         for (const child of children) {
             
