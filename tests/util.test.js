@@ -5,7 +5,7 @@ import { afterEach } from 'node:test';
 describe('util.renderElement', () => {
     test('builds the right tag', () => {
         const el = util.renderElement({tag: "h1"});
-        expect(el.tagName).toBe('H1')
+        expect(el.tagName).toBe('H1');
     })
     test('throws DOMException', () => {
         expect(() => util.renderElement({text: 'text'})).toThrow(DOMException);

@@ -268,20 +268,15 @@ form {
     background-color: rgb(158, 3, 3)
 }
 .summary-container {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    min-height: 60px;
-    margin-bottom: var(--space-xs);
-}
-
-.summary-pill {
     width: 100%; 
-    padding: 12px var(--space-md) 8px var(--space-md); 
+    padding: var(--space-sm); 
     border: 2px solid var(--border-color);
     border-radius: var(--space-lg);
     background-color: var(--warning-bg);
     font-weight: 600;
-    font-size: 0.875rem;
+    min-height: 60px;
+    margin-bottom: var(--space-xs);
 }
+
+
 
