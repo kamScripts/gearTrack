@@ -95,7 +95,6 @@ async function render(data, view, container) {
     container.replaceChildren(...htmlElements);
 }
 
-
 function equipmentView(eq=[]) {
     
     const equipment = eq.map(item => {
@@ -125,7 +124,6 @@ function equipmentView(eq=[]) {
         });
     });
     return equipment;
-    //container.replaceChildren(...equipment);// replace container - nodes to avoid duplicates
 }
 
 function loanView(loans=[]) {
@@ -140,7 +138,7 @@ function loanView(loans=[]) {
         const item = cache.equipment.find(e => e.id === loan.equipmentId);
 
         const view = {
-            tag: "div",
+            tag: "article",
             classes: [
                 "loan-card", `${checkOverdue?"overdue":""}`
             ],
@@ -165,12 +163,15 @@ function loanView(loans=[]) {
         return util.renderElement(view);
     });
     // Add message if list is empty
+    const summContainer = document.querySelector(".summary-container");
     if (loansList.length === 0) {
-        loansList.push(util.renderElement({tag:'p', text: 'No active loans'}));
+        loansList.push(util.renderElement({tag:'p', text: 'No active loans', classes: ["badge"]}));
+    } else {
+        const summary = `${overdueLoans ? overdueLoans : 'No'} overdue loan${overdueLoans == 1 ? '' : 's'}`
+        const summaryPill = util.renderElement({tag: "span", text: summary, classes: ["badge"]});
+        summContainer.replaceChildren(summaryPill);
     }
-    const summary = `${overdueLoans ? overdueLoans : 'No'} overdue loan${overdueLoans == 1 ? '' : 's'}`
-    const summaryPill = infoPara(summary);
-    document.querySelector(".summary-container").replaceChildren(summaryPill);
+    
 
     return loansList;
 }

@@ -6,20 +6,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GearTrack - Equipment Loans</title>
+    <link rel="shortcut icon" href="img/favicon.svg" type="image/x-icon">
     <link rel="stylesheet" href="css/main.css">
     <link rel="stylesheet" href="css/components.css">
 </head>
 
 <body>
     <header class="app-header">
-        <h1>GearTrack Department Manager</h1>
+        <nav id="mainNav"><a href="#top"><h1>GearTrack Department Manager</h1></a></header></nav>
     </header>
 
-    <main class="dashboard">
-        <section class="panel">
-            <h2>Available Equipment</h2>
+    <main class="dashboard" id="main">
+        <section class="panel" aria-labelledby="eq-panel">
+            <h2 id="eq-panel">Available Equipment</h2>
 
-            <form id="categoryForm" class="cat-form">
+            <form id="categoryForm" class="cat-form" role="search">
                 <div class="form-group">
                     <label>
                         item:
@@ -32,15 +33,14 @@
                             <select id="category-filtering" name="category"></select>
                     </label>
                 </div>               
-                
             </form>
 
             <ul id="equipment-list" class="item-list"></ul>
         </section>
 
-        <section class="panel">
-            <h2>Active Loans</h2>
-            <div class="summary-container"></div>
+        <section class="panel" aria-labelledby="active-panel">
+            <h2 id="active-panel">Active Loans</h2>
+            <output class="summary-container"></output>
             <div id="active-loans-list" class="item-list"></div>
         </section>
     </main>
@@ -48,8 +48,8 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h2 class="modal-title" id="dialogTitle" >Loan Equipment Checkout</h2>
-                <button commandfor="checkout-dialog" command="close" type="button" class="modal-close" data-modal-close>
-                    <span>&times;</span>
+                <button commandfor="checkout-dialog" command="close" type="button" class="modal-close"  aria-label="Close checkout">
+                    <span aria-hidden="true">&times;</span>
                 </button>
             </div>
             <form method="dialog" id="checkoutForm" class="checkout-form">
@@ -63,7 +63,7 @@
                 <div class="form-group">
                     <label>
                         Borrower Email:
-                        <input type="text" name="borrowerEmail" id="borrowerEmail" required>
+                        <input type="email" name="borrowerEmail" id="borrowerEmail" required>
                     </label>
                 </div>
                 <div class="form-group">
