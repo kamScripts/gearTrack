@@ -13,6 +13,7 @@
 
     --primary: #1662aa;
     --primary-hover: #2b6cb0;
+    --primary-focus: #000dff;
     --success-bg: #c6f6d5;
     --success-text: #22543d;
     --warning-bg: #feebc8;
@@ -141,10 +142,9 @@
 .btn-secondary:hover {
     background-color: #4a5568;
 }
-.btn:focus-visible {
-    outline-color: aqua;
+.btn:focus-visible{
+    background-color: var(--primary-focus);
 }
-
 .bold-text {
     font-weight: bold;
 }

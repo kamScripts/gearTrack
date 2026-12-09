@@ -63,31 +63,25 @@ async function reloadUI() {
     for (const view of views) render(...view)
 }
 
-//TODO: refactor function - it works but item is shadowed and it is bit confusing - rewrite
-// Filter items based on name/id and category
+// Filter items based on name, id and category, where each value is optional
 function filterContent({item="", category=""} = {}) {
 
-    const re = new RegExp("^"+item+".*", "i"); //case insensitive item search
+    //case insensitive item search, value at any position of a string.
+    //Less restrictive regular expression more flexible search enables search by model.
+    //now = item search?= sony -> Sony EOS FX7;  eos -> Sony EOS FX7 
+    //before = item search?= sony -> Sony EOS FX7; eos -> NOT FOUND
+
+    const re = new RegExp(".*"+item+".*", "i");
     const filtered =cache.equipment.filter(
         (item => (re.test(item.name) || re.test(item.id)) && (!category || item.category == category))
     );
-
-    if (filtered) {
-        render(filtered, equipmentView, eqContainer);
-    } else {
-
-    }
-
-    filtered.length > 0 ?
-     equipmentView(filtered, eqContainer) 
-     : eqContainer.innerHTML = "<p>No equipment matching your search</p>";
+    render(filtered, equipmentView, eqContainer);
 }
 
 let activeCategory = ""; //visible equipment filtering.
 /**TODO: Update docs
- * Render the equipment list into the page.
- * This loads all equipment items from localStorage via dataService,
- * then creates HTML cards for each item.
+ * Render view from template
+ * view must be a function that takes data as argument and then is assigned to container argument;
  */
 
 async function render(data, view, container) {
@@ -96,7 +90,17 @@ async function render(data, view, container) {
 }
 
 function equipmentView(eq=[]) {
-    
+    let resultCount = document.querySelector("#result-count");
+
+    if (!eq.length) {
+        util.renderElement({tag:'span',text: `${eq.length} items found.`, classes:['badge']});
+        resultCount.replaceChildren(util.renderElement({tag: "span", text: '0 Items found', classes: ["badge"]}))
+        return [util.renderElement({
+            tag: "li",
+            classes: ["bold-text"],
+            text: "No Equipment Found."
+        })]
+    }
     const equipment = eq.map(item => {
         // Content of product-card
         const content = [
@@ -123,8 +127,8 @@ function equipmentView(eq=[]) {
             children: content
         });
     });
-    const el = util.renderElement({tag:'span',text: `${equipment.length} items found.`, classes:['badge']})
-    document.querySelector("#result-count").replaceChildren(el);
+    const el = util.renderElement({tag:'span',text: `${equipment.length} items found.`, classes:['badge']});
+    resultCount.replaceChildren(el);
     return equipment;
 }
 
