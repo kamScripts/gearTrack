@@ -12,6 +12,7 @@ import { util } from './util.js'
 const dialog =  document.querySelector("#checkout-dialog");
 const loansContainer = document.querySelector('#active-loans-list');
 const eqContainer = document.querySelector("#equipment-list");
+const catForm=document.querySelector("#categoryForm");
 
 const cache = {equipment: [], loans : []}
 
@@ -33,13 +34,13 @@ async function start() {
 
     //Debounce search results output
     let timer;
-    document.querySelector("#categoryForm").addEventListener("input",  (e) => {
+    
+    catForm.addEventListener("input",  (e) => {
         e.preventDefault()
-        const {item, category} = Object.fromEntries(new FormData(document.querySelector("#categoryForm")));
+        const {item, category} = Object.fromEntries(new FormData(catForm));
         activeCategory = category;
 
         clearTimeout(timer);
-
         timer = setTimeout(() => {return filterContent({item, category})}, 400);
 
     })
@@ -53,6 +54,7 @@ async function fetchData () {
 
 // Reload equipment and loan lists
 async function reloadUI() {
+    catForm.reset();
     const [equipmentList, loansList] = await fetchData();
     cache.equipment = equipmentList;
     cache.loans = loanView
@@ -91,6 +93,7 @@ async function render(data, view, container) {
 
 function equipmentView(eq=[]) {
     let resultCount = document.querySelector("#result-count");
+    const el = util.renderElement({tag:'span',text: `${eq.length} items found.`, classes:['badge']});
 
     if (!eq.length) {
         util.renderElement({tag:'span',text: `${eq.length} items found.`, classes:['badge']});
@@ -127,7 +130,7 @@ function equipmentView(eq=[]) {
             children: content
         });
     });
-    const el = util.renderElement({tag:'span',text: `${equipment.length} items found.`, classes:['badge']});
+    
     resultCount.replaceChildren(el);
     return equipment;
 }
