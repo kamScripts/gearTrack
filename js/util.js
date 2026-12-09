@@ -1,3 +1,21 @@
+const URL_ATTRIBUTES = new Set(['href', 'src', 'srcdoc', 'srcset', 'action', 'formaction', 'data']);
+const ALLOWED_PROTOCOLS = new Set(['http:', 'https:', 'mailto']);
+
+const isSafeURL = (str) => {
+    let url;
+    try {
+        url= new URL(str, document.baseURI);
+    } catch (e) {
+        // catch incorrect URI
+        if (e instanceof TypeError) {
+            return false
+        } else { // Rethrow anything else
+            throw e;
+        }
+    }
+    return ALLOWED_PROTOCOLS.has(url);
+}
+
 
 export const util = {
     /**
@@ -41,7 +59,18 @@ export const util = {
         }
    
         for (const [key, value] of Object.entries(attributes)) {
-            element.setAttribute(key, value);
+            const name = key.toLowerCase();
+            const safeAttr = value;
+            if (name.startsWith('on')) {
+                throw new DOMException('on* attributes not allowed', 'NotSupportedError');
+            }
+            if (URL_ATTRIBUTES.has(name)) {               
+                if (!isSafeURL(safeAttr)) {
+                    throw new TypeError('Malformed or incorrect URL');
+                }
+                safeAttr = encodeURI(value)       
+            }
+            element.setAttribute(key, safeAttr);
         }
         return element;
     },
@@ -57,5 +86,7 @@ export const util = {
 
         return returnDate < today;
     },
+
+
 
 }

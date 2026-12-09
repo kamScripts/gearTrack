@@ -49,3 +49,20 @@ describe("isOverdue", () => {
         expect(util.isOverdue('2026-12-03')).toBe(false);
     })
 });
+describe("Prevents DOM based XSS", () => {
+    test('Detect XSS attack passed as URL attribute', () => {
+        const xss1="http://www.some.site/page.html?default=<script>alert(document.cookie)</script>";
+        const xss2="http://www.some.site/somefile.pdf#somename=javascript:attackers_script_here";
+        const xss3="/page.html?default=<script>alert(document.cookie)</script>"
+        const xss4="javascript:alert(1)";
+        expect(() => util.renderElement({tag: 'a', attributes:{href: xss1}})).toThrow(TypeError);
+        expect(() => util.renderElement({tag: 'a', attributes:{href: xss2}})).toThrow(TypeError);
+        expect(() => util.renderElement({tag: 'a', attributes:{href: xss3}})).toThrow(TypeError);
+        expect(() => util.renderElement({tag: 'img', attributes:{href: xss4}})).toThrow(TypeError);
+    });
+    test('Restrict on* attribute e.g. onclick, onerror', () => {
+        expect(() => util.renderElement({tag: 'button', attributes: {onclick: 'alert("XSS")'}})).toThrow(DOMException);
+        expect(() => util.renderElement({tag: 'button', attributes: {onmouseover: 'alert("XSS")'}})).toThrow(DOMException);
+    });
+
+}) 
