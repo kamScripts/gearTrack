@@ -8,10 +8,10 @@
     --bg-color: #f4f6f8;
     --card-bg: #ffffff;
     --text-main: #2d3748;
-    --text-muted: #718096;
+    --text-muted: #5a6472;
     --border-color: #e2e8f0;
 
-    --primary: #3182ce;
+    --primary: #1662aa;
     --primary-hover: #2b6cb0;
     --success-bg: #c6f6d5;
     --success-text: #22543d;
@@ -27,12 +27,15 @@
     --modal-backdrop: rgba(59, 58, 58, 0.375);
 }
 
+
 /* Item Lists */
 .item-list {
     list-style: none;
     display: flex;
     flex-direction: column;
     gap: 12px;
+    overflow-y: scroll;
+    height: 60vh;
 }
 
 /* Equipment Cards */
@@ -152,7 +155,7 @@ form {
     width: 100;
     min-height: 60px;
     display: flex;
-    justify-content: center;
+    justify-content: start;
     margin-bottom: var(--space-xs);
 }
 .cat-form>.form-group {

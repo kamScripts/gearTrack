@@ -123,6 +123,8 @@ function equipmentView(eq=[]) {
             children: content
         });
     });
+    const el = util.renderElement({tag:'span',text: `${equipment.length} items found.`, classes:['badge']})
+    document.querySelector("#result-count").replaceChildren(el);
     return equipment;
 }
 
@@ -164,13 +166,14 @@ function loanView(loans=[]) {
     });
     // Add message if list is empty
     const summContainer = document.querySelector(".summary-container");
+    let summary = ""
     if (loansList.length === 0) {
-        loansList.push(util.renderElement({tag:'p', text: 'No active loans', classes: ["badge"]}));
+        summary = "No active loans"
     } else {
-        const summary = `${overdueLoans ? overdueLoans : 'No'} overdue loan${overdueLoans == 1 ? '' : 's'}`
-        const summaryPill = util.renderElement({tag: "span", text: summary, classes: ["badge"]});
-        summContainer.replaceChildren(summaryPill);
+        summary = `${overdueLoans ? overdueLoans : 'No'} overdue loan${overdueLoans == 1 ? '' : 's'}`
     }
+    const summaryPill = util.renderElement({tag: "span", text: summary, classes: ["badge"]});
+    summContainer.replaceChildren(summaryPill);
     
 
     return loansList;

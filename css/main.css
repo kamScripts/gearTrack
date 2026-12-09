@@ -35,6 +35,8 @@ a {
 }
 
 body {
+    height: 100dvh;
+    height: 100vh;
     font-family: var(--font-family);
     background-color: var(--bg-color);
     color: var(--text-main);
@@ -49,7 +51,6 @@ body {
     background-color: var(--card-bg);
     border-radius: var(--radius);
     box-shadow: var(--shadow-sm);
-
     width: 100%;
     position: sticky;
     top: 0;
@@ -90,9 +91,7 @@ body {
     border-radius: var(--radius);
     padding: 20px;
     box-shadow: var(--shadow-sm);
-    border: 1px solid var(--border-color);
-    min-height: 80vh;
-    
+    border: 1px solid var(--border-color);    
 }
 
 .panel h2 {
