@@ -168,7 +168,7 @@ function openCheckoutDialog(e) {
 function closeDialog(e) { // close dialog by click on backdrop
         if (e.target === dialog) dialog.close();
 }
-function validateCheckout(){
+function validateCheckout(e){
         if (e.target===nameInput) {
             validateName(nameInput);
         } else if (e.target === email) {

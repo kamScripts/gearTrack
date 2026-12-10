@@ -1,12 +1,13 @@
-
+import { util } from "./util.js";
 /**
  * Storage keys used in localStorage for this application.
  * @readonly
  * @enum {string}
  */
-const STORAGE_KEYS = {
+export const STORAGE_KEYS = {
     EQUIPMENT: 'geartrack_equipment',
-    LOANS: 'geartrack_loans'
+    LOANS: 'geartrack_loans',
+    RETURNED: 'geartrack_returned'
 };
 
 /**
@@ -39,7 +40,7 @@ const STORAGE_KEYS = {
  * The initial equipment list used when localStorage is empty.
  * @type {Equipment[]}
  */
-const initialEquipment = [
+export const initialEquipment = [
     { id: 'EQ-101', name: 'Canon EOS R6', category: 'Cameras', status: 'available' },
     { id: 'EQ-102', name: 'Sony FX3', category: 'Cameras', status: 'loaned' },
     { id: 'EQ-103', name: 'Manfrotto Tripod', category: 'Accessories', status: 'available' },
@@ -50,7 +51,7 @@ const initialEquipment = [
  * The initial loan list used when localStorage is empty.
  * @type {Loan[]}
  */
-const initialLoans = [
+export const initialLoans = [
     {
         id: 'LN-501',
         equipmentId: 'EQ-102',
@@ -65,12 +66,15 @@ const initialLoans = [
  * Seed localStorage with default equipment and loans if none exist yet.
  * This ensures the app has initial data to display on first load.
  */
-function seedInitialData() {
+export function seedInitialData() {
     if (!localStorage.getItem(STORAGE_KEYS.EQUIPMENT)) {
         localStorage.setItem(STORAGE_KEYS.EQUIPMENT, JSON.stringify(initialEquipment));
     }
     if (!localStorage.getItem(STORAGE_KEYS.LOANS)) {
         localStorage.setItem(STORAGE_KEYS.LOANS, JSON.stringify(initialLoans));
+    }
+    if (!localStorage.getItem(STORAGE_KEYS.RETURNED)) {
+        localStorage.setItem(STORAGE_KEYS.RETURNED, JSON.stringify([]));
     }
 }
 
@@ -122,18 +126,29 @@ export const dataService = {
     async returnLoan(loanId) {
         const [loans, equipment] = await Promise.all([this.getLoans(), this.getEquipment()])
         const loan = loans.find(l => l.id === loanId && l.status === "active");
-
         if (!loan) return null;
-
+        
+        const index = loans.indexOf(loan);
         loan.status = "returned";
+        const [returned] = loans.splice(index,1);
+
+        const data = localStorage.getItem(STORAGE_KEYS.RETURNED);
+        const dt = JSON.parse(data) || [];
+
+        returned["return-date"] = `${util.formatDate(Date.now())}`;
+        dt.push(returned);
+        
+        
+
 
         const item = equipment.find(e => e.id === loan.equipmentId);
         if (item) item.status = "available";
 
         localStorage.setItem(STORAGE_KEYS.LOANS, JSON.stringify(loans));
         localStorage.setItem(STORAGE_KEYS.EQUIPMENT, JSON.stringify(equipment));
+        localStorage.setItem(STORAGE_KEYS.RETURNED, JSON.stringify(dt));
 
-        return loan;
+        return returned;
 
     }
 };
