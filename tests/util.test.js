@@ -51,10 +51,11 @@ describe("isOverdue", () => {
 });
 describe("Prevents DOM based XSS", () => {
     test('Detect XSS attack passed as URL attribute', () => {
-        const xss1="http://www.some.site/page.html?default=<script>alert(document.cookie)</script>";
-        const xss2="http://www.some.site/somefile.pdf#somename=javascript:attackers_script_here";
-        const xss3="/page.html?default=<script>alert(document.cookie)</script>"
-        const xss4="javascript:alert(1)";
+        const xss1="javascript:alert(1)";
+        const xss2=" js\tscript:alert(1)";
+        const xss3="data:text/html,<script>alert(1)</script>"
+        const xss4="  JaVaScRiPt:alert(1)";
+        
         expect(() => util.renderElement({tag: 'a', attributes:{href: xss1}})).toThrow(TypeError);
         expect(() => util.renderElement({tag: 'a', attributes:{href: xss2}})).toThrow(TypeError);
         expect(() => util.renderElement({tag: 'a', attributes:{href: xss3}})).toThrow(TypeError);

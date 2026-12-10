@@ -58,18 +58,21 @@ export const util = {
             element.appendChild(c);
         }
    
-        for (const [key, value] of Object.entries(attributes)) {
-            const name = key.toLowerCase();
-            if (name.startsWith('on')) {
+        for (let [key, value] of Object.entries(attributes)) {
+            key = key.toLowerCase();
+            if (key.startsWith('on')) {
                 throw new DOMException('on* attributes not allowed', 'NotSupportedError');
             }
-            if (URL_ATTRIBUTES.has(name)) {               
+            if (URL_ATTRIBUTES.has(key)) {               
                 if (!isSafeURL(value)) {
                     throw new TypeError('Malformed or incorrect URL');
                 }   
             }
+            if (value === false || value === null || value === undefined) {
+                continue
+            };
             if (value === true) {
-                element.setAttribute(name, "")
+                element.setAttribute(key, "")
             }else {
             element.setAttribute(key, value);
         }
