@@ -91,6 +91,30 @@ export const util = {
 
         return returnDate < today;
     },
+    debounce: function(fn, ms) {
+        let timer;
+        let debounced = (...args) => {
+            clearTimeout(timer);
+            timer = setTimeout(() => fn(...args), ms);
+        }
+        debounced.cancel = () => clearTimeout(timer);
+        return debounced;
+    },
+    formatDate: function(d) {
+        const date = new Date(d);
+        const day = date.getDate();
+        const month = date.getMonth()+1;
+        const year = date.getFullYear();
+        
+        return `${year}-${month.toString().padStart(2,"0")}-${day.toString().padStart(2,"0")}`;
+    },
+    maxReturnDate: function(maxInDays) {
+        let today = new Date(Date.now());
+        const maxReturn = today.setDate(today.getDate() + maxInDays);
+
+        return this.formatDate(maxReturn)
+
+    }
 
 
 

@@ -4,7 +4,7 @@ import { util } from '../js/util.js';
 import { afterEach } from 'node:test';
 
 import { describe, expect, test, beforeEach, vi} from 'vitest';
-import { filterEquipment, fetchData } from '../js/app.js';
+import { filterEquipment } from '../js/app.js';
 import { afterEach } from 'node:test';
 
 const ITEMS = [
@@ -41,4 +41,46 @@ describe('Filtering (GT102-106)', () => {
         expect(res.length).toBe(4);     
     });
     
+});
+describe('Debouncing GT-106', () => {
+    beforeEach(() => {
+        vi.useFakeTimers();
+    });
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+    test('does not call before delay', () => {
+        const fn = vi.fn();
+        const d = util.debounce(fn, 300);
+        d();
+        vi.advanceTimersByTime(299);
+        expect(fn).toHaveBeenCalledTimes(0);
+    });
+    test('calls once after the delay', () => {
+                const fn = vi.fn();
+        const d = util.debounce(fn, 300);
+        d();
+        vi.advanceTimersByTime(300);
+        expect(fn).toHaveBeenCalledOnce();
+    });
+    test('rapid calls collapse into one, with last argument', () => {
+        const fn = vi.fn();
+        const d = util.debounce(fn, 300);
+        d('s');d('so');d('son');d('sony');
+        vi.advanceTimersByTime(300);
+        expect(fn).toHaveBeenCalledOnce();
+        expect(fn).toHaveBeenCalledWith('sony');
+
+    });
+    test('debounce.cancel stops a call', () => {
+        const fn = vi.fn();
+        const d = util.debounce(fn, 300);
+        d();
+        d.cancel()
+        vi.advanceTimersByTime(300);
+        expect(fn).toHaveBeenCalledTimes(0);
+
+    });
+    
+
 });

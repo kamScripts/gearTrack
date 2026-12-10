@@ -8,15 +8,25 @@
 
 import { dataService } from './dataService.js';
 import { util } from './util.js';
+import { validateDate, validateEmail, validateName } from './validate.js';
 import { loanView, equipmentView } from './views.js';
 
 const dialog =  document.querySelector("#checkout-dialog");
 const loansContainer = document.querySelector('#active-loans-list');
 const eqContainer = document.querySelector("#equipment-list");
 const catForm = document.querySelector("#categoryForm");
-const checkoutForm =document.querySelector("#checkoutForm")
+const checkoutForm =document.querySelector("#checkoutForm");
 
-const cache = {timer:undefined}
+const email = document.querySelector('#borrowerEmail');
+
+
+const nameInput = document.querySelector('#borrowerName');
+
+const returnDate = document.querySelector('#dueDate');
+
+
+const debouncedFilter = util.debounce(filterContent, 300);
+
 
 
 window.addEventListener("DOMContentLoaded", start);
@@ -29,8 +39,7 @@ window.addEventListener("DOMContentLoaded", start);
 async function start() {
 
     await reloadUI();
-    registerEvents();
-    
+    registerEvents();    
 }
 
 export async function fetchData () {
@@ -39,8 +48,17 @@ export async function fetchData () {
 
 function registerEvents() {
     checkoutForm.addEventListener("submit", submitLoan);    //loan checkout form
+    checkoutForm.addEventListener("input", (e) => {
+        if (e.target===nameInput) {
+            validateName(nameInput);
+        } else if (e.target === email) {
+            validateEmail(email);
+        } else if (e.target === returnDate) {
+            validateDate(returnDate);
+        }
+    })
     dialog.addEventListener('click', closeDialog);
-    catForm.addEventListener("input", (e) => searchEquipment(e, cache.timer));
+    catForm.addEventListener("input",searchEquipment);
     catForm.addEventListener('submit', searchEquipmentSubmit);
 
     // delegate events
@@ -78,14 +96,14 @@ export function filterEquipment (items, item="", category="") {
     );
 
 }
-function searchEquipment(e, timer) {
+function searchEquipment(e) {
         
-        const {item, category} = Object.fromEntries(new FormData(catForm));
-        clearTimeout(timer);
+        const data = Object.fromEntries(new FormData(catForm));
         if (e.target.name === "item") {
-            timer = setTimeout(() => {return filterContent({item, category})}, 300); //GT-106
+            debouncedFilter(data);
         } else {
-            return filterContent({item, category}); //GT-102
+            debouncedFilter.cancel();
+            filterContent(data); //GT-102
         }
 }
 function searchEquipmentSubmit(e) {
@@ -147,9 +165,13 @@ function openCheckoutDialog(e) {
 
     if(!button) return;
     const equipmentIdInput = document.querySelector("#checkout-item-id");
+    checkoutForm.reset(); // clear form before open
+    returnDate.setAttribute('min',util.formatDate(Date.now()));
+    returnDate.setAttribute('max',util.maxReturnDate(60)); // 60 days maximum loan-term.
 
     dialog.showModal();// display checkout modal
-    equipmentIdInput.value = button.dataset.item;// fill equipment-id hidden input   
+    equipmentIdInput.value = button.dataset.item;// fill equipment-id hidden input 
+
 
 }
 function closeDialog(e) { // close dialog by click on backdrop

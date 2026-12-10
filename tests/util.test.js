@@ -66,4 +66,4 @@ describe("Prevents DOM based XSS", () => {
         expect(() => util.renderElement({tag: 'button', attributes: {onmouseover: 'alert("XSS")'}})).toThrow(DOMException);
     });
 
-}) 
+});
