@@ -18,12 +18,10 @@ const catForm = document.querySelector("#categoryForm");
 const checkoutForm =document.querySelector("#checkoutForm");
 
 const email = document.querySelector('#borrowerEmail');
-
-
 const nameInput = document.querySelector('#borrowerName');
-
 const returnDate = document.querySelector('#dueDate');
 
+const backToTop = document.querySelector(".back-up-btn");
 
 const debouncedFilter = util.debounce(filterContent, 300);
 
@@ -48,18 +46,11 @@ export async function fetchData () {
 
 function registerEvents() {
     checkoutForm.addEventListener("submit", submitLoan);    //loan checkout form
-    checkoutForm.addEventListener("input", (e) => {
-        if (e.target===nameInput) {
-            validateName(nameInput);
-        } else if (e.target === email) {
-            validateEmail(email);
-        } else if (e.target === returnDate) {
-            validateDate(returnDate);
-        }
-    })
+    checkoutForm.addEventListener("input", validateCheckout)// validate on input
     dialog.addEventListener('click', closeDialog);
     catForm.addEventListener("input",searchEquipment);
     catForm.addEventListener('submit', searchEquipmentSubmit);
+    backToTop.addEventListener('click', util.backToTop)
 
     // delegate events
     eqContainer.addEventListener("click", openCheckoutDialog); 
@@ -176,6 +167,15 @@ function openCheckoutDialog(e) {
 }
 function closeDialog(e) { // close dialog by click on backdrop
         if (e.target === dialog) dialog.close();
+}
+function validateCheckout(){
+        if (e.target===nameInput) {
+            validateName(nameInput);
+        } else if (e.target === email) {
+            validateEmail(email);
+        } else if (e.target === returnDate) {
+            validateDate(returnDate);
+        }
     }
 
 

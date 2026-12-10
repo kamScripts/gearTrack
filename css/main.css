@@ -77,6 +77,14 @@ body {
     gap: 24px;
 }
 
+footer {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 1rem;
+}
+
 @media (min-width: 768px) {
     .dashboard {
         grid-template-columns: 1fr 1fr;

@@ -114,6 +114,9 @@ export const util = {
 
         return this.formatDate(maxReturn)
 
+    },
+    backToTop: function() {
+        window.scrollTo({top:0, behavior:'smooth'});
     }
 
 

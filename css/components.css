@@ -328,6 +328,19 @@ form {
     min-height:80px;
 }
 
+.back-up-btn {
+    border-radius: var(--radius);
+    padding: var(--space-xs);
+    transition: transform var(--transition);
+    z-index:2000;
+}
+.back-up-btn:hover {
+    transform: scale(1.05);
+}
+
+@media (min-width:481px) {
+    .back-up-btn{ max-width: 120px;}
+}
 
 
 
