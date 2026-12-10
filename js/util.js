@@ -117,8 +117,8 @@ export const util = {
     },
     backToTop: function() {
         window.scrollTo({top:0, behavior:'smooth'});
+    },
+    isDateString: function(value) {
+        return /^\d{4}-\d{1,2}-\d{1,2}$/.test(value);
     }
-
-
-
 }

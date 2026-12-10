@@ -14,7 +14,6 @@ describe('dataService unit test', async () => {
     beforeEach(async ()=>{
         localStorage.clear();
         seedInitialData();
-        
     });
 
     test('seeds data correctly', async () => {

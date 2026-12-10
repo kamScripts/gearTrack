@@ -1,11 +1,8 @@
 import { describe, expect, test, beforeEach, vi} from 'vitest';
 import { util } from '../js/util.js';
-
+import { filterEquipment, submitLoan } from '../js/app.js';
 import { afterEach } from 'node:test';
-
-import { describe, expect, test, beforeEach, vi} from 'vitest';
-import { filterEquipment } from '../js/app.js';
-import { afterEach } from 'node:test';
+import { dataService, seedInitialData } from '../js/dataService.js';
 
 const ITEMS = [
     { id: 'EQ-101', name: 'Canon EOS R6', category: 'Cameras', status: 'available' },
@@ -81,6 +78,25 @@ describe('Debouncing GT-106', () => {
         expect(fn).toHaveBeenCalledTimes(0);
 
     });
-    
+});
+describe("submitLoan - test client side submitting", async () => {
+    beforeEach(async () => {
+        vi.useFakeTimers();
+        localStorage.clear();
+        seedInitialData();
 
+        
+    });
+    afterEach(() => {
+        vi.useRealTimers();
+    })
+    test("Submit new loan", async () => {
+        const checkoutForm = vi.fn();
+        const submitted = await submitLoan({
+        equipmentId: 'EQ-102',
+        borrowerName: 'Alex Root',
+        borrowerEmail: 'alexroot@college.ac.uk',
+        dueDate: '2026-0-15'
+        });
+    });
 });

@@ -8,6 +8,10 @@ export function validateName(username){
         username.setCustomValidity(`Name too long, maximum ${username.maxLength} characters`);
     }else if(username.validity.valueMissing) {
         username.setCustomValidity("Please fill in a name field.");
+    }else if (/[:<>"\\/]/.test(username.value)) {
+        username.setCustomValidity("Invalid Characters used");
+    }else if (!username.value.trim()) {
+        username.setCustomValidity("Invalid Characters");
     }
 }
 export function validateEmail(email){

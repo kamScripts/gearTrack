@@ -45,7 +45,7 @@ export async function fetchData () {
 }
 
 function registerEvents() {
-    checkoutForm.addEventListener("submit", submitLoan);    //loan checkout form
+    checkoutForm.addEventListener("submit", processLoan);    //loan checkout form
     checkoutForm.addEventListener("input", validateCheckout)// validate on input
     dialog.addEventListener('click', closeDialog);
     catForm.addEventListener("input",searchEquipment);
@@ -131,12 +131,35 @@ async function renderCategories() {
 
 }
 
-async function submitLoan() {
+export async function submitLoan(data) {
 
-   const data = Object.fromEntries(new FormData(document.querySelector("#checkoutForm"))); // loan data
-   await dataService.saveLoan(data);
-   reloadUI();   
+   let {equipmentId, borrowerName, borrowerEmail, dueDate} = data;
+   equipmentId=equipmentId.trim();
+   borrowerName=borrowerName.trim();
+    borrowerEmail=borrowerEmail.trim()
+    dueDate=dueDate.trim();
+   if (!equipmentId || !borrowerName || !borrowerEmail || !dueDate) {
+    throw new TypeError("Empty or missing fields.");
+   }
+   if (!util.isDateString(dueDate)) {
+    console.error(dueDate)
+    throw new TypeError("Incorrect date format.")
+   }
+   
+   const newLoan = {
+    equipmentId,
+    borrowerName,
+    borrowerEmail,
+    dueDate
+   }
+   const res = await dataService.saveLoan(newLoan);
 
+   return res;
+}
+async function processLoan(e) {
+    const data = Object.fromEntries(new FormData(e.currentTarget)); // loan data
+    await submitLoan(data);
+    await reloadUI();
 }
 
 //

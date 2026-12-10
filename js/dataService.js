@@ -137,9 +137,6 @@ export const dataService = {
 
         returned["return-date"] = `${util.formatDate(Date.now())}`;
         dt.push(returned);
-        
-        
-
 
         const item = equipment.find(e => e.id === loan.equipmentId);
         if (item) item.status = "available";
@@ -149,6 +146,5 @@ export const dataService = {
         localStorage.setItem(STORAGE_KEYS.RETURNED, JSON.stringify(dt));
 
         return returned;
-
     }
 };
