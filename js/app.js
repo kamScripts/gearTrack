@@ -12,9 +12,11 @@ import { util } from './util.js'
 const dialog =  document.querySelector("#checkout-dialog");
 const loansContainer = document.querySelector('#active-loans-list');
 const eqContainer = document.querySelector("#equipment-list");
-const catForm=document.querySelector("#categoryForm");
+const catForm = document.querySelector("#categoryForm");
 
 const cache = {equipment: [], loans : []}
+
+let timer;
 
 window.addEventListener("DOMContentLoaded", start);
 
@@ -24,7 +26,7 @@ window.addEventListener("DOMContentLoaded", start);
  */
 
 async function start() {
-    await Promise.all([reloadUI(), renderCategories()]);
+    await reloadUI()
 
     document.querySelector("#checkoutForm").addEventListener("submit", submitLoan);    //loan checkout form
     
@@ -32,24 +34,14 @@ async function start() {
         if (e.target === dialog) dialog.close();
     });
 
-    //Debounce search results output
-    let timer;
-    
-    catForm.addEventListener("input",  (e) => {
-        e.preventDefault()
-        const {item, category} = Object.fromEntries(new FormData(catForm));
-        activeCategory = category;
-
-        clearTimeout(timer);
-        timer = setTimeout(() => {return filterContent({item, category})}, 400);
-
-    })
+    catForm.addEventListener("input", searchEquipment);
+    catForm.addEventListener('submit', (e)=> e.preventDefault());
     // delegate events
     eqContainer.addEventListener("click", openCheckoutDialog); 
     loansContainer.addEventListener("click", returnLoan); 
 }
 async function fetchData () {
-    return await Promise.all([dataService.getEquipment(), dataService.getLoans()]);   
+    return await Promise.all([dataService.getEquipment(), dataService.getLoans()]);  
 }
 
 // Reload equipment and loan lists
@@ -57,12 +49,13 @@ async function reloadUI() {
     catForm.reset();
     const [equipmentList, loansList] = await fetchData();
     cache.equipment = equipmentList;
-    cache.loans = loanView
+    cache.loans = loansList;
+    renderCategories();
     const views = [
         [equipmentList, equipmentView, eqContainer],
         [loansList,  loanView, loansContainer]
     ];
-    for (const view of views) render(...view)
+    for (const view of views) render(...view);
 }
 
 // Filter items based on name, id and category, where each value is optional
@@ -72,15 +65,19 @@ function filterContent({item="", category=""} = {}) {
     //Less restrictive regular expression more flexible search enables search by model.
     //now = item search?= sony -> Sony EOS FX7;  eos -> Sony EOS FX7 
     //before = item search?= sony -> Sony EOS FX7; eos -> NOT FOUND
-
     const re = new RegExp(".*"+item+".*", "i");
     const filtered =cache.equipment.filter(
         (item => (re.test(item.name) || re.test(item.id)) && (!category || item.category == category))
     );
     render(filtered, equipmentView, eqContainer);
 }
+function searchEquipment() {
 
-let activeCategory = ""; //visible equipment filtering.
+        const {item, category} = Object.fromEntries(new FormData(catForm));
+        clearTimeout(timer);
+        timer = setTimeout(() => {return filterContent({item, category})}, 400);
+}
+
 /**TODO: Update docs
  * Render view from template
  * view must be a function that takes data as argument and then is assigned to container argument;
@@ -90,13 +87,31 @@ async function render(data, view, container) {
     const htmlElements = view(data);
     container.replaceChildren(...htmlElements);
 }
+ function renderCategories() {
+
+    const dropdown = document.querySelector("#category-filtering");
+    const equipment = cache.equipment;
+    const categories = Array.from(new Set(equipment.map(item => item.category)));// Extract categories
+    
+    const options = [util.renderElement({
+        tag: "option",
+        text: "All",
+        attributes: {"value": ""}
+        }),
+        ...categories.map(
+            cat => util.renderElement({tag: "option", text: cat, attributes: {value: cat}})
+        )
+    ];
+
+    dropdown.replaceChildren(...options);  
+
+}
 
 function equipmentView(eq=[]) {
     let resultCount = document.querySelector("#result-count");
     const el = util.renderElement({tag:'span',text: `${eq.length} items found.`, classes:['badge']});
 
     if (!eq.length) {
-        util.renderElement({tag:'span',text: `${eq.length} items found.`, classes:['badge']});
         resultCount.replaceChildren(util.renderElement({tag: "span", text: '0 Items found', classes: ["badge"]}))
         return [util.renderElement({
             tag: "li",
@@ -137,19 +152,39 @@ function equipmentView(eq=[]) {
 
 function loanView(loans=[]) {
 
-    let overdueLoans = 0; // overdue loans counter
+    let overdue = 0; // overdue loans counter
     const activeLoans = loans.filter(loan => loan.status === 'active');
+    const elementsList = activeLoans.map(loan => {
+        
+        if (util.isOverdue(loan.dueDate)) overdue++;
+        return loanComponent(loan);
+    });
+    summaryOverdue(elementsList, overdue)
+    
+    
+    
+    return elementsList;
+}
+function summaryOverdue(loansList, overdueLoans) { 
+    let summary = ""
+    if (loansList.length === 0) {
+        summary = "No active loans"
+    } else {
+        summary = `${overdueLoans ? overdueLoans : 'No'} overdue loan${overdueLoans == 1 ? '' : 's'}`
+    }
+    const parentElement = document.querySelector(".summary-container");
+    const summaryPill = util.renderElement({tag: "span", text: summary, classes: ["badge"]});
+    parentElement.replaceChildren(summaryPill);
+}
 
-
-    const loansList = activeLoans.map(loan => {
-        let checkOverdue = util.isOverdue(loan.dueDate);
-        if (checkOverdue) overdueLoans++; //increment total count
+function loanComponent(loan) {
+        
         const item = cache.equipment.find(e => e.id === loan.equipmentId);
 
         const view = {
             tag: "article",
             classes: [
-                "loan-card", `${checkOverdue?"overdue":""}`
+                "loan-card", `${util.isOverdue(loan.dueDate) ?"overdue":""}`
             ],
             children: [
                 {tag: "h3", text: (item ? item.name : 'Unknown Equipment')},
@@ -170,20 +205,25 @@ function loanView(loans=[]) {
         };
 
         return util.renderElement(view);
-    });
-    // Add message if list is empty
-    const summContainer = document.querySelector(".summary-container");
-    let summary = ""
-    if (loansList.length === 0) {
-        summary = "No active loans"
-    } else {
-        summary = `${overdueLoans ? overdueLoans : 'No'} overdue loan${overdueLoans == 1 ? '' : 's'}`
-    }
-    const summaryPill = util.renderElement({tag: "span", text: summary, classes: ["badge"]});
-    summContainer.replaceChildren(summaryPill);
-    
+}
 
-    return loansList;
+async function submitLoan() {
+
+   const data = Object.fromEntries(new FormData(document.querySelector("#checkoutForm"))); // loan data
+   await dataService.saveLoan(data);
+   reloadUI();   
+
+}
+
+//
+async function returnLoan(e) {
+
+    const button = e.target.closest("button[data-loan]");
+
+    if (!button) return;
+    await dataService.returnLoan(button.dataset.loan);
+    reloadUI();
+
 }
 
 // Modal
@@ -198,49 +238,9 @@ function openCheckoutDialog(e) {
 
 }
 
-async function submitLoan() {
-   const data = Object.fromEntries(new FormData(document.querySelector("#checkoutForm"))); // loan data
 
-   await dataService.saveLoan(data);
 
-   //update ui
-   reloadUI();
-   
-}
 
-//
-async function returnLoan(e) {
-    const button = e.target.closest("button[data-loan]");
-
-    if (!button) return;
-    await dataService.returnLoan(button.dataset.loan);
-
-    reloadUI();
-}
-
-async function renderCategories() {
-    const dropdown = document.querySelector("#category-filtering");
-
-    const equipment = await dataService.getEquipment();
-    const categories = Array.from(new Set(equipment.map(item => item.category)));// Extract categories
-    
-    const options = [util.renderElement({
-        tag: "option",
-        text: "All",
-        attributes: {"selected": true, "value": ""}
-        }),
-        ...categories.map(
-            cat => util.renderElement({tag: "option", text: cat, attributes: {value: cat}})
-        )
-    ];
-
-    
-    dropdown.replaceChildren(...options);  
-
-}
-function infoPara (message) {
-    return util.renderElement({tag: 'p', text: message});
-}
 
 
 
