@@ -33,7 +33,7 @@ async function start() {
     
 }
 
-async function fetchData () {
+export async function fetchData () {
     return await Promise.all([dataService.getEquipment(), dataService.getLoans()]);  
 }
 
@@ -70,7 +70,7 @@ async function filterContent({item="", category=""} = {}) {
     const filtered = filterEquipment(eq, item, category)
     render(filtered, equipmentView, eqContainer);
 }
-function filterEquipment (items, item="", category="") {
+export function filterEquipment (items, item="", category="") {
     const query = item.trim().toLowerCase();
     return items.filter(
         item => (item.name.toLowerCase().includes(query) || item.id.toLowerCase().includes(query)) &&
