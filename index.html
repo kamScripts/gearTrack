@@ -42,8 +42,12 @@
         </section>
 
         <section class="panel" aria-labelledby="active-panel">
-            <h2 id="active-panel">Active Loans</h2>
-            <output class="summary-container"></output>
+            
+            <div>
+                <h2 id="active-panel">Active Loans</h2>
+                <button type="button" class="download-btn">💾 Export to CSV</button>
+                </div>
+            <output class="summary-container" role="status"></output>
             <div id="active-loans-list" class="item-list"></div>
         </section>
         

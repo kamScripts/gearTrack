@@ -304,9 +304,15 @@ form {
 #checkoutForm input:user-invalid {
     border-color:var(--danger-bg);
 }
+#checkoutForm input:user-invalid:focus {
+    outline: 2px solid var(--danger-text);
+}
 
 #checkoutForm input:user-valid {
     border-color:var(--success-bg);
+}
+#checkoutForm input:user-valid:focus {
+    outline: 2px solid var(--success-text);
 }
 
 #checkoutForm label:has(input:user-valid)::after{
@@ -328,14 +334,15 @@ form {
     min-height:80px;
 }
 
-.back-up-btn {
+.back-up-btn, .download-btn {
     border-radius: var(--radius);
     padding: var(--space-xs);
     transition: transform var(--transition);
     z-index:2000;
 }
-.back-up-btn:hover {
-    transform: scale(1.05);
+
+.back-up-btn:hover,.download-btn:hover {
+    transform: translateY(-2px);
 }
 
 @media (min-width:481px) {

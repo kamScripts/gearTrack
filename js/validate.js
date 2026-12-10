@@ -30,5 +30,3 @@ export function validateDate(dueDate) {
         dueDate.setCustomValidity(`${dueDate.max} days - Maximum loan duration.`)
     }
 }
-
- 

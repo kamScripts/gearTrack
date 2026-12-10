@@ -145,7 +145,6 @@ export async function submitLoan(data) {
     console.error(dueDate)
     throw new TypeError("Incorrect date format.")
    }
-   
    const newLoan = {
     equipmentId,
     borrowerName,

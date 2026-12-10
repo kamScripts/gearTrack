@@ -91,12 +91,13 @@ describe("submitLoan - test client side submitting", async () => {
         vi.useRealTimers();
     })
     test("Submit new loan", async () => {
-        const checkoutForm = vi.fn();
+
         const submitted = await submitLoan({
         equipmentId: 'EQ-102',
         borrowerName: 'Alex Root',
         borrowerEmail: 'alexroot@college.ac.uk',
-        dueDate: '2026-0-15'
+        dueDate: '2026-01-15'
         });
+        expect(await dataService.getLoans()).toHaveLength(2);
     });
 });
