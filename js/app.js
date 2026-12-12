@@ -22,6 +22,7 @@ const nameInput = document.querySelector('#borrowerName');
 const returnDate = document.querySelector('#dueDate');
 
 const backToTop = document.querySelector(".back-up-btn");
+const csvBtn = document.querySelector("#csvBtn");
 
 const debouncedFilter = util.debounce(filterContent, 300);
 
@@ -55,6 +56,8 @@ function registerEvents() {
     // delegate events
     eqContainer.addEventListener("click", openCheckoutDialog); 
     loansContainer.addEventListener("click", returnLoan); 
+
+    csvBtn.addEventListener("click", loansCSVdownload);
 }
 
 // Reload equipment and loan lists
@@ -198,7 +201,29 @@ function validateCheckout(e){
         } else if (e.target === returnDate) {
             validateDate(returnDate);
         }
-    }
+}
+
+function initDownload(MIME, data, path) {
+
+    const blob = new Blob([data], {type:MIME});
+    const url = URL.createObjectURL(blob);    
+    const a = util.renderElement({tag:'a', classes:['off'], attributes:{href: url, download: path}});
+
+    document.body.appendChild(a);
+    a.click();
+
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+}
+
+async function loansCSVdownload() {
+    const fn = "geartrack-loans-"+util.formatDate(Date.now())+'.csv';
+    const loans = await dataService.getLoans();
+    const cols = Object.keys(loans[0]);
+    const csv = util.formatCSV(util.objToCSVprep(cols, ...loans));
+
+    initDownload('text/csv', csv, fn);
+}
 
 
 

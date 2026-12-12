@@ -108,3 +108,7 @@ footer {
     padding-bottom: 8px;
     border-bottom: 2px solid var(--bg-color);
 }
+
+.off {
+    display: none;
+}

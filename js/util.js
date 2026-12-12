@@ -1,5 +1,5 @@
 const URL_ATTRIBUTES = new Set(['href', 'src', 'srcset', 'action', 'formaction', 'data']);
-const ALLOWED_PROTOCOLS = new Set(['http:', 'https:', 'mailto:']);
+const ALLOWED_PROTOCOLS = new Set(['http:', 'https:', 'mailto:', 'blob:']);
 
 const isSafeURL = (str) => {
     let url;
@@ -122,8 +122,7 @@ export const util = {
         return /^\d{4}-\d{1,2}-\d{1,2}$/.test(value);
     },
     formatCSV: function(data) {
-        const dt = [...data].map(row => row.join(',')).join('\n') + "\n";
-        return dt;
+        return [...data].map(row => row.join(',')).join('\n') + "\n";;
     },
     objToCSVprep(headers, ...data) {
         const res = [[...headers]];
