@@ -67,3 +67,32 @@ describe("Prevents DOM based XSS", () => {
     });
 
 });
+
+describe("Test csv file formatting", () => {
+    test('format csv string with correct format', () => {
+        const csvData = [['col1', 'col2'], [1,2], [3,4]];
+        expect(util.formatCSV(csvData)).toBe("col1,col2\n1,2\n3,4\n");
+    });
+});
+describe("objToCSVprep", () =>{
+
+    test.for([
+        {h: ['col1', 'col2'], r: {col1: 1, col2:2}},
+        {h: ['col1', 'col2'], r: {col1: '1', col2:'2'}},
+        {h: ['col1', 'col2'], r: {col1: 1, col2:2, col3:3}}
+    ])('formatted array from a single value', ({h,r}) => {
+
+        const arr = util.objToCSVprep(h, r);  
+        expect(arr).toHaveLength(2)      
+        expect(arr[0]).toEqual(h);
+        expect(arr[1]).toHaveLength(h.length);
+        
+    });
+    test.for([
+        {h:['col1', 'col2'], r: [{col1: 1, col2:2},{col1: 3, col2:4}]}
+    ])('formatted array from a list of values', ({h,r}) => {
+        const arr = util.objToCSVprep(h, ...r);        
+        expect(arr).toHaveLength(r.length+1);
+        expect(arr[1]).toEqual(Object.values(r[0]));
+    });
+})

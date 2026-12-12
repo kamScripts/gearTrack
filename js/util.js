@@ -120,5 +120,17 @@ export const util = {
     },
     isDateString: function(value) {
         return /^\d{4}-\d{1,2}-\d{1,2}$/.test(value);
+    },
+    formatCSV: function(data) {
+        const dt = [...data].map(row => row.join(',')).join('\n') + "\n";
+        return dt;
+    },
+    objToCSVprep(headers, ...data) {
+        const res = [[...headers]];
+        for (const entry of data) {
+            const row = headers.map(col => entry[col]);
+            res.push(row);            
+        }
+        return res;            
     }
 }
