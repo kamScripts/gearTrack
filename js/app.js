@@ -165,7 +165,7 @@ async function processLoan(e) {
     await reloadUI();
 }
 
-//M
+
 async function returnLoan(e) {
 
     const button = e.target.closest("button[data-loan]");
@@ -185,7 +185,7 @@ function openCheckoutDialog(e) {
     const today = util.formatDate(Date.now());
     const maxReturn = util.maxReturnDate(60)
     checkoutForm.reset(); // clear form before open
-    //returnDate.setAttribute('min',today);
+    returnDate.setAttribute('min',today);
     returnDate.setAttribute('max',maxReturn); // 60 days maximum loan-term.
     returnDate.value = today;
     dialog.showModal();// display checkout modal
@@ -224,17 +224,10 @@ async function loansCSVdownload() {
     const cols = Object.keys(loans[0]);
     const csv = util.formatCSV(util.objToCSVprep(cols, ...loans));
 
-    initDownload('text/csv', csv, fn);
+    initDownload('text/csv;charset=utf-8', csv, fn);
     } catch (e) {
         console.error(e.message);
         alert("Empty list -no items to export.");
     }
 }
-
-
-
-
-
-
-
 
