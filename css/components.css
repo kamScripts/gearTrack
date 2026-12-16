@@ -356,5 +356,12 @@ form {
 }
 
 
-
+.warning {
+    background-color: var(--warning-bg);
+    color: var(--warning-text);
+}
+.positive {
+    background-color: var(--success-bg);
+    color: var(--success-text);
+}
 

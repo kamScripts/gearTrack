@@ -14,11 +14,7 @@ GearTrack UI currently is using raw template literals injected directly into inn
 ## Decision
  -  The UI rendering functions in app.js (renderEquipmentList, renderActiveLoans, and renderCategories) build the DOM nodes through util.renderElement.
 
-
-
  - The User-provided values are only inserted as text (textContent/text nodes) and never parsed as HTML. The util.renderElement builds DOM elements from descriptors (tag, text, classes, attributes, children), plain objects describing DOM structure.
-
-
 
  - The Attributes property of a descriptor receives only values like equipment ID, which never come from the User. Currently, the innerHTML property is used only when is harmless, to render static text like empty states (equipment list, active loans) and computed counts like the active loans summary pill.
 
@@ -41,4 +37,17 @@ GearTrack UI currently is using raw template literals injected directly into inn
  - **Remaining innerHTML use:** Static messages (empty states and overdue summary pill) are rendered as innerHTML harmless but inconsistent may encourage bad practice in future development.
  
  
- 
+# ADR0002 - Overdue Loan Highlight & Notification
+
+ - status: Accepted
+ - related backlog: GT-105
+
+## Context
+
+Application requires a feature that highlights and counts overdue loans. Loan cards 
+Visually flag active loans past their return date and display an overdue warning counter on the dashboard.
+
+**Acceptance Criteria:**
+- Compare dueDate against the current date on render.
+- If dueDate is earlier than today, add an .overdue class to the loan card (styled with red border/background tint).
+- Display an status summary pill at the top of the Active Loans panel showing X Overdue Loans.

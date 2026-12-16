@@ -82,14 +82,15 @@ async function filterContent({item="", category=""} = {}) {
     const filtered = filterEquipment(eq, item, category)
     render(filtered, equipmentView, eqContainer);
 }
-export function filterEquipment (items, item="", category="") {
-    const query = item.trim().toLowerCase();
+export function filterEquipment (items, search="", category="") {
+    const query = search.trim().toLowerCase();
     return items.filter(
         item => (item.name.toLowerCase().includes(query) || item.id.toLowerCase().includes(query)) &&
                 (!category || item.category === category)
     );
 
 }
+//Debounce on item search, and instant on category select.
 function searchEquipment(e) {
         
         const data = Object.fromEntries(new FormData(catForm));
@@ -140,7 +141,7 @@ export async function submitLoan(data) {
    equipmentId=equipmentId.trim();
    borrowerName=borrowerName.trim();
     borrowerEmail=borrowerEmail.trim()
-    dueDate=dueDate.trim();
+    dueDate=util.formatDate(dueDate);
    if (!equipmentId || !borrowerName || !borrowerEmail || !dueDate) {
     throw new TypeError("Empty or missing fields.");
    }
@@ -164,7 +165,7 @@ async function processLoan(e) {
     await reloadUI();
 }
 
-//
+//M
 async function returnLoan(e) {
 
     const button = e.target.closest("button[data-loan]");
@@ -181,14 +182,14 @@ function openCheckoutDialog(e) {
 
     if(!button) return;
     const equipmentIdInput = document.querySelector("#checkout-item-id");
+    const today = util.formatDate(Date.now());
+    const maxReturn = util.maxReturnDate(60)
     checkoutForm.reset(); // clear form before open
-    returnDate.setAttribute('min',util.formatDate(Date.now()));
-    returnDate.setAttribute('max',util.maxReturnDate(60)); // 60 days maximum loan-term.
-
+    //returnDate.setAttribute('min',today);
+    returnDate.setAttribute('max',maxReturn); // 60 days maximum loan-term.
+    returnDate.value = today;
     dialog.showModal();// display checkout modal
     equipmentIdInput.value = button.dataset.item;// fill equipment-id hidden input 
-
-
 }
 function closeDialog(e) { // close dialog by click on backdrop
         if (e.target === dialog) dialog.close();
@@ -218,12 +219,18 @@ function initDownload(MIME, data, path) {
 
 async function loansCSVdownload() {
     const fn = "geartrack-loans-"+util.formatDate(Date.now())+'.csv';
-    const loans = await dataService.getLoans();
+    try {
+        const loans = await dataService.getLoans();
     const cols = Object.keys(loans[0]);
     const csv = util.formatCSV(util.objToCSVprep(cols, ...loans));
 
     initDownload('text/csv', csv, fn);
+    } catch (e) {
+        console.error(e.message);
+        alert("Empty list -no items to export.");
+    }
 }
+
 
 
 

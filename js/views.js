@@ -51,7 +51,7 @@ export function loanView({loans=[], eq=[]}={}) {
     .map(loan => {
         if (util.isOverdue(loan.dueDate)) overdue++;
         return loanComponent(loan, eq);
-    });
+    })
     summaryOverdue(elementsList, overdue)
 
     return elementsList;
@@ -64,7 +64,7 @@ function summaryOverdue(loansList, overdueLoans) {
         summary = `${overdueLoans ? overdueLoans : 'No'} overdue loan${overdueLoans == 1 ? '' : 's'}`
     }
     const parentElement = document.querySelector(".summary-container");
-    const summaryPill = util.renderElement({tag: "span", text: summary, classes: ["badge"]});
+    const summaryPill = util.renderElement({tag: "span", text: summary, classes: ["badge", `${overdueLoans? 'warning' : 'positive'}`]});
     parentElement.replaceChildren(summaryPill);
 }
 
